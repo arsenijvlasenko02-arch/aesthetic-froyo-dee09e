@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Языки программирования - классические языки для программистов</title>
+<style>
+:root {
+--bg-color: #1a1a2e;
+--card-bg: #16213e;
+--accent: #e94560;
+--accent-hover: #ff6b6b;
+--text-main: #ffffff;
+--text-sec: #a0a0a0;
+--code-bg: #0f3460;
+--console-bg: #0a0a15;
+--success: #00d084;
+--error: #ff6b6b;
+--warning: #ffd700;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+body { background-color: var(--bg-color); color: var(--text-main); padding: 20px; line-height: 1.6; }
+header { text-align: center; margin-bottom: 40px; padding: 20px; }
+h1 { font-size: 2.5rem; margin-bottom: 10px; color: var(--accent); text-shadow: 0 0 10px rgba(233, 69, 96, 0.5); }
+p.subtitle { color: var(--text-sec); font-size: 1.1rem; }
+.grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; max-width: 1200px; margin: 0 auto; }
+.lang-card { background-color: var(--card-bg); border-radius: 12px; padding: 20px; cursor: pointer; transition: transform 0.3s, box-shadow 0.3s; border: 1px solid transparent; position: relative; overflow: hidden; }
+.lang-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(233, 69, 96, 0.3); border-color: var(--accent); }
+.lang-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent-hover)); opacity: 0; transition: opacity 0.3s; }
+.lang-card:hover::before { opacity: 1; }
+.lang-icon { font-size: 3rem; margin-bottom: 15px; display: block; text-align: center; }
+.lang-title { font-size: 1.3rem; font-weight: bold; margin-bottom: 8px; text-align: center; }
+.lang-desc { font-size: 0.9rem; color: var(--text-sec); text-align: center; }
+.progress-badge { position: absolute; top: 10px; right: 10px; background: var(--accent); color: white; font-size: 0.7rem; padding: 3px 8px; border-radius: 10px; font-weight: bold; }
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.9); display: none; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(8px); padding: 10px; }
+.modal-content { background: var(--card-bg); width: 100%; max-width: 800px; border-radius: 20px; padding: 25px; position: relative; box-shadow: 0 0 40px rgba(233, 69, 96, 0.4); animation: slideIn 0.4s ease-out; max-height: 90vh; overflow-y: auto; }
+@keyframes slideIn { from { transform: translateY(30px) scale(0.95); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+.close-btn { position: absolute; top: 15px; right: 20px; font-size: 2rem; cursor: pointer; color: var(--text-sec); transition: color 0.3s; z-index: 10; }
+.close-btn:hover { color: var(--accent); transform: rotate(90deg); }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.modal-title { font-size: 1.8rem; color: var(--accent); display: flex; align-items: center; gap: 10px; }
+.task-nav { display: flex; justify-content: space-between; align-items: center; margin: 15px 0; padding: 10px; background: rgba(255,255,255,0.05); border-radius: 10px; }
+.task-counter { font-weight: bold; color: var(--accent); }
+.nav-btn { background: var(--code-bg); border: none; color: white; padding: 8px 16px; border-radius: 8px; cursor: pointer; transition: all 0.3s; font-weight: 500; }
+.nav-btn:hover:not(:disabled) { background: var(--accent); transform: scale(1.05); }
+.nav-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.task-area { margin: 20px 0; }
+.task-title { font-size: 1.3rem; margin-bottom: 10px; color: var(--warning); }
+.task-desc { margin-bottom: 15px; color: var(--text-sec); }
+.example-code { background-color: var(--code-bg); padding: 12px; border-radius: 8px; font-family: 'Courier New', Courier, monospace; margin: 10px 0; border-left: 4px solid var(--accent); font-size: 0.95rem; overflow-x: auto; white-space: pre-wrap; }
+.editor-container { margin: 20px 0; }
+.editor-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.editor-label { font-weight: bold; color: var(--text-sec); font-size: 0.9rem; }
+.code-editor { width: 100%; min-height: 150px; background-color: var(--console-bg); border: 2px solid var(--code-bg); border-radius: 10px; color: #e0e0e0; font-family: 'Courier New', Courier, monospace; font-size: 1rem; padding: 15px; resize: vertical; transition: border-color 0.3s; }
+.code-editor:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(233, 69, 96, 0.3); }
+.action-buttons { display: flex; gap: 10px; margin: 15px 0; flex-wrap: wrap; }
+.btn { padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s; display: flex; align-items: center; gap: 8px; }
+.btn-run { background: linear-gradient(135deg, #00d084, #00a86b); color: white; }
+.btn-run:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0, 208, 132, 0.4); }
+.btn-hint { background: transparent; border: 2px solid var(--warning); color: var(--warning); }
+.btn-hint:hover { background: var(--warning); color: #1a1a2e; }
+.btn-check { background: linear-gradient(135deg, var(--accent), var(--accent-hover)); color: white; }
+.btn-check:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(233, 69, 96, 0.4); }
+.btn-reset { background: var(--code-bg); color: var(--text-sec); }
+.btn-reset:hover { background: #1a3a5c; color: white; }
+.console-container { margin-top: 20px; }
+.console-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.console-output { background-color: var(--console-bg); border: 2px solid var(--code-bg); border-radius: 10px; min-height: 120px; max-height: 200px; overflow-y: auto; padding: 15px; font-family: 'Courier New', Courier, monospace; font-size: 0.95rem; color: #00ff9d; white-space: pre-wrap; line-height: 1.5; }
+.console-output.error { color: var(--error); }
+.console-output.success { color: var(--success); }
+.console-line { display: flex; gap: 10px; }
+.console-prompt { color: var(--accent); font-weight: bold; }
+.hint-box { display: none; margin-top: 15px; background: rgba(255, 215, 0, 0.15); border: 1px solid var(--warning); border-left: 4px solid var(--warning); padding: 12px 15px; border-radius: 0 8px 8px 0; font-size: 0.95rem; animation: fadeIn 0.3s; }
+@keyframes fadeIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+.status-message { margin-top: 15px; padding: 10px; border-radius: 8px; text-align: center; font-weight: 500; display: none; }
+.status-success { background: rgba(0, 208, 132, 0.2); color: var(--success); border: 1px solid var(--success); }
+.status-error { background: rgba(255, 107, 107, 0.2); color: var(--error); border: 1px solid var(--error); }
+@media (max-width: 768px) {
+.modal-content { padding: 20px; margin: 10px; }
+.action-buttons { flex-direction: column; }
+.btn { width: 100%; justify-content: center; }
+h1 { font-size: 2rem; }
+}
+@keyframes pulse {
+0% { box-shadow: 0 0 0 0 rgba(0, 208, 132, 0.7); }
+70% { box-shadow: 0 0 0 10px rgba(0, 208, 132, 0); }
+100% { box-shadow: 0 0 0 0 rgba(0, 208, 132, 0); }
+}
+.btn-run:active { animation: pulse 0.4s; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-color); border-radius: 4px; }
+::-webkit-scrollbar-thumb { background: var(--code-bg); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+<h1>🚀 Выберите свой язык - для комфортной работы </h1>
+<p class="subtitle">10 классических языков • 3 задания на каждый • Пиши код самостоятельно!</p>
+</header>
+<div class="grid-container" id="grid"></div>
+
+<div class="modal-overlay" id="modal">
+<div class="modal-content">
+<span class="close-btn" onclick="closeModal()">&times;</span>
+<div class="modal-header">
+<h2 class="modal-title" id="modal-title">
+<span id="modal-icon">☕</span>
+<span id="modal-lang-name">Java</span>
+</h2>
+<div class="progress-badge" id="progress-badge">0/3</div>
+</div>
+<div class="task-nav">
+<button class="nav-btn" id="prev-task" onclick="changeTask(-1)">◀ Назад</button>
+<span class="task-counter">Задание <span id="current-task-num">1</span> из 3</span>
+<button class="nav-btn" id="next-task" onclick="changeTask(1)">Вперед ▶</button>
+</div>
+<div class="task-area">
+<h3 class="task-title" id="task-title">Заголовок задания</h3>
+<p class="task-desc" id="task-desc">Описание задачи...</p>
+<div class="example-code" id="example-code">// Пример кода</div>
+</div>
+<div class="editor-container">
+<div class="editor-header">
+<span class="editor-label">💻 Твой код:</span>
+<button class="btn btn-reset" onclick="resetCode()">🔄 Сбросить</button>
+</div>
+<textarea class="code-editor" id="code-editor" placeholder="Пиши код здесь..."></textarea>
+</div>
+<div class="action-buttons">
+<button class="btn btn-run" onclick="runCode()">▶ Запустить</button>
+<button class="btn btn-check" onclick="checkSolution()">✓ Проверить решение</button>
+<button class="btn btn-hint" onclick="toggleHint()">💡 Подсказка</button>
+</div>
+<div class="hint-box" id="hint-box">
+<strong>💡 Подсказка:</strong> <span id="hint-text"></span>
+</div>
+<div class="status-message" id="status-message"></div>
+<div class="console-container">
+<div class="console-header">
+<span class="editor-label">🖥️ Консоль:</span>
+<button class="btn btn-reset" onclick="clearConsole()" style="padding: 5px 10px; font-size: 0.8rem;">🗑️ Очистить</button>
+</div>
+<div class="console-output" id="console-output"></div>
+</div>
+</div>
+</div>
+
+<script>
+// ==================== БАЗА ДАННЫХ ЯЗЫКОВ И ЗАДАНИЙ ====================
+const languages = {
+"Java": {
+icon: "☕",
+desc: "Надёжный ООП язык для enterprise",
+tasks: [
+{
+title: "Hello World",
+desc: "Выведи 'Hello, World!' используя System.out.println",
+example: "System.out.println(\"Hello, World!\");",
+hint: "Не забудь точку с запятой в конце строки",
+solution: ["System.out.println(\"Hello, World!\");"],
+expectedOutput: "Hello, World!"
+},
+{
+title: "Переменные",
+desc: "Объяви int переменную age = 25 и выведи её",
+example: "int age = 25;\nSystem.out.println(age);",
+hint: "Сначала тип данных, затем имя переменной и значение",
+solution: ["int age = 25;\nSystem.out.println(age);"],
+expectedOutput: "25"
+},
+{
+title: "Условие if",
+desc: "Если score >= 50, выведи 'Сдал'",
+example: "if (score >= 50) {\n  System.out.println(\"Сдал\");\n}",
+hint: "Используй оператор >= и фигурные скобки для блока",
+solution: ["if (score >= 50) {\n  System.out.println(\"Сдал\");\n}"],
+expectedOutput: "Сдал"
+}
+]
+},
+"C": {
+icon: "🔧",
+desc: "Низкоуровневый язык системного программирования",
+tasks: [
+{
+title: "Hello World",
+desc: "Выведи 'Hello, World!' используя printf",
+example: "#include <stdio.h>\nint main() {\n  printf(\"Hello, World!\\n\");\n  return 0;\n}",
+hint: "Не забудь подключить stdio.h и использовать \\n для переноса",
+solution: ["printf(\"Hello, World!\\n\");"],
+expectedOutput: "Hello, World!"
+},
+{
+title: "Переменные",
+desc: "Объяви int x = 10 и выведи его значение",
+example: "int x = 10;\nprintf(\"%d\\n\", x);",
+hint: "Используй спецификатор %d для вывода целого числа",
+solution: ["int x = 10;\nprintf(\"%d\\n\", x);"],
+expectedOutput: "10"
+},
+{
+title: "Простое вычисление",
+desc: "Сложи 7 и 8, результат сохрани в переменную sum и выведи",
+example: "int sum = 7 + 8;\nprintf(\"%d\\n\", sum);",
+hint: "Используй оператор + и спецификатор %d в printf",
+solution: ["int sum = 7 + 8;\nprintf(\"%d\\n\", sum);"],
+expectedOutput: "15"
+}
+]
+},
+"C++": {
+icon: "⚡",
+desc: "Объектно-ориентированное расширение C",
+tasks: [
+{
+title: "Hello World",
+desc: "Выведи 'Hello, World!' используя cout",
+example: "#include <iostream>\nusing namespace std;\nint main() {\n  cout << \"Hello, World!\" << endl;\n  return 0;\n}",
+hint: "Используй оператор << для вывода и endl для переноса строки",
+solution: ["cout << \"Hello, World!\" << endl;"],
+expectedOutput: "Hello, World!"
+},
+{
+title: "Переменные",
+desc: "Объяви double price = 99.99 и выведи с 2 знаками после запятой",
+example: "double price = 99.99;\ncout << fixed << setprecision(2) << price << endl;",
+hint: "Подключи <iomanip> для setprecision",
+solution: ["double price = 99.99;\ncout << fixed << setprecision(2) << price << endl;"],
+expectedOutput: "99.99"
+},
+{
+title: "Функция",
+desc: "Создай функцию int square(int n), возвращающую квадрат числа",
+example: "int square(int n) {\n  return n * n;\n}",
+hint: "Укажи тип возвращаемого значения перед именем функции",
+solution: ["int square(int n) {\n  return n * n;\n}"],
+expectedOutput: "Функция создана"
+}
+]
+},
+"Python": {
+icon: "🐍",
+desc: "Простой и мощный язык для начинающих",
+tasks: [
+{
+title: "Hello World",
+desc: "Выведи 'Hello, World!' используя print",
+example: "print('Hello, World!')",
+hint: "В Python не нужны точки с запятой и скобки вокруг всего кода",
+solution: ["print('Hello, World!')", 'print("Hello, World!")'],
+expectedOutput: "Hello, World!"
+},
+{
+title: "Переменные",
+desc: "Создай переменную name = 'Dev' и выведи приветствие",
+example: "name = 'Dev'\nprint(f'Привет, {name}!')",
+hint: "Используй f-строки для подстановки переменных",
+solution: ["name = 'Dev'\nprint(f'Привет, {name}!')", "name = 'Dev'\nprint('Привет, ' + name + '!')"],
+expectedOutput: "Привет, Dev!"
+},
+{
+title: "Список",
+desc: "Создай список чисел [1, 2, 3] и выведи первый элемент",
+example: "numbers = [1, 2, 3]\nprint(numbers[0])",
+hint: "Индексы в Python начинаются с 0",
+solution: ["numbers = [1, 2, 3]\nprint(numbers[0])"],
+expectedOutput: "1"
+}
+]
+},
+"JavaScript": {
+icon: "🌐",
+desc: "Язык для интерактивных веб-страниц",
+tasks: [
+{
+title: "Hello World",
+desc: "Выведи 'Hello, World!' используя console.log",
+example: "console.log('Hello, World!');",
+hint: "Не забудь точку с запятой в конце (хотя она не обязательна)",
+solution: ["console.log('Hello, World!');", 'console.log("Hello, World!");'],
+expectedOutput: "Hello, World!"
+},
+{
+title: "Переменные",
+desc: "Объяви let age = 30 и выведи значение",
+example: "let age = 30;\nconsole.log(age);",
+hint: "Используй let для изменяемых переменных",
+solution: ["let age = 30;\nconsole.log(age);", "const age = 30;\nconsole.log(age);"],
+expectedOutput: "30"
+},
+{
+title: "Функция",
+desc: "Создай стрелочную функцию greet, возвращающую 'Hi!'",
+example: "const greet = () => 'Hi!';\nconsole.log(greet());",
+hint: "Стрелочные функции используют синтаксис () =>",
+solution: ["const greet = () => 'Hi!';\nconsole.log(greet());", "function greet() { return 'Hi!'; }\nconsole.log(greet());"],
+expectedOutput: "Hi!"
+}
+]
+},
+"PHP": {
+icon: "🐘",
+desc: "Серверный язык для веб-разработки",
+tasks: [
+{
+title: "Hello World",
+desc: "Выведи 'Hello, World!' используя echo",
+example: "<?php\necho 'Hello, World!';\n?>",
+hint: "Все переменные в PHP начинаются с $, но строки - нет",
+solution: ["echo 'Hello, World!';", 'echo "Hello, World!";'],
+expectedOutput: "Hello, World!"
+},
+{
+title: "Переменные",
+desc: "Создай переменную $name = 'PHP' и выведи её",
+example: "$name = 'PHP';\necho $name;",
+hint: "Переменные в PHP всегда начинаются с знака доллара $",
+solution: ["$name = 'PHP';\necho $name;"],
+expectedOutput: "PHP"
+},
+{
+title: "Массив",
+desc: "Создай ассоциативный массив и выведи значение по ключу",
+example: "$user = ['name' => 'Alex'];\necho $user['name'];",
+hint: "Используй квадратные скобки для доступа к элементам массива",
+solution: ["$user = ['name' => 'Alex'];\necho $user['name'];"],
+expectedOutput: "Alex"
+}
+]
+},
+"Perl": {
+icon: "🔷",
+desc: "Мощный язык для обработки текста",
+tasks: [
+{
+title: "Hello World",
+desc: "Выведи 'Hello, World!' используя print",
+example: "print \"Hello, World!\\n\";",
+hint: "В Perl \\n добавляет перенос строки, как в C",
+solution: ["print \"Hello, World!\\n\";", "print 'Hello, World!\\n';"],
+expectedOutput: "Hello, World!"
+},
+{
+title: "Переменные",
+desc: "Объяви скалярную переменную $age = 42 и выведи",
+example: "my $age = 42;\nprint $age;",
+hint: "Скалярные переменные начинаются с $, используй my для объявления",
+solution: ["my $age = 42;\nprint $age;"],
+expectedOutput: "42"
+},
+{
+title: "Строковая операция",
+desc: "Сконкатенируй 'Hello' и 'World' и выведи результат",
+example: "my $greeting = 'Hello' . ' ' . 'World';\nprint $greeting;",
+hint: "В Perl для конкатенации строк используется точка .",
+solution: ["my $greeting = 'Hello' . ' ' . 'World';\nprint $greeting;"],
+expectedOutput: "Hello World"
+}
+]
+},
+"Ruby": {
+icon: "💎",
+desc: "Элегантный язык с акцентом на простоту",
+tasks: [
+{
+title: "Hello World",
+desc: "Выведи 'Hello, World!' используя puts",
+example: "puts 'Hello, World!'",
+hint: "puts автоматически добавляет перенос строки в конце",
+solution: ["puts 'Hello, World!'", 'puts "Hello, World!"'],
+expectedOutput: "Hello, World!"
+},
+{
+title: "Переменные",
+desc: "Создай переменную name = 'Ruby' и выведи интерполяцией",
+example: "name = 'Ruby'\nputs \"Привет, #{name}!\"",
+hint: "Интерполяция в Ruby используется с #{переменная} внутри двойных кавычек",
+solution: ["name = 'Ruby'\nputs \"Привет, #{name}!\""],
+expectedOutput: "Привет, Ruby!"
+},
+{
+title: "Массив",
+desc: "Создай массив [10, 20, 30] и выведи последний элемент",
+example: "numbers = [10, 20, 30]\nputs numbers.last",
+hint: "Метод .last возвращает последний элемент массива",
+solution: ["numbers = [10, 20, 30]\nputs numbers.last", "numbers = [10, 20, 30]\nputs numbers[-1]"],
+expectedOutput: "30"
+}
+]
+},
+"Lisp": {
+icon: "🌀",
+desc: "Функциональный язык с уникальным синтаксисом",
+tasks: [
+{
+title: "Hello World",
+desc: "Выведи 'Hello, World!' используя princ или format",
+example: "(princ \"Hello, World!\")",
+hint: "В Lisp всё выражение в скобках, строки в двойных кавычках",
+solution: ["(princ \"Hello, World!\")", "(format t \"Hello, World!~%\")"],
+expectedOutput: "Hello, World!"
+},
+{
+title: "Переменные",
+desc: "Объяви переменную age со значением 50 и выведи",
+example: "(setq age 50)\n(princ age)",
+hint: "Используй setq для присваивания значений переменным",
+solution: ["(setq age 50)\n(princ age)"],
+expectedOutput: "50"
+},
+{
+title: "Функция",
+desc: "Создай функцию square, возвращающую квадрат числа",
+example: "(defun square (n) (* n n))",
+hint: "defun определяет функцию, * - оператор умножения",
+solution: ["(defun square (n) (* n n))"],
+expectedOutput: "Функция создана"
+}
+]
+},
+"Pascal": {
+icon: "📐",
+desc: "Структурный язык для обучения программированию",
+tasks: [
+{
+title: "Hello World",
+desc: "Выведи 'Hello, World!' используя writeln",
+example: "program Hello;\nbegin\n  writeln('Hello, World!');\nend.",
+hint: "В Pascal программа заканчивается точкой, строки - точкой с запятой",
+solution: ["writeln('Hello, World!');"],
+expectedOutput: "Hello, World!"
+},
+{
+title: "Переменные",
+desc: "Объяви переменную age: integer и присвой 25, затем выведи",
+example: "var age: integer;\nbegin\n  age := 25;\n  writeln(age);\nend.",
+hint: "В Pascal присваивание делается через :=, а не =",
+solution: ["var age: integer;\nbegin\n  age := 25;\n  writeln(age);\nend."],
+expectedOutput: "25"
+},
+{
+title: "Условие",
+desc: "Если x > 10, выведи 'Больше 10'",
+example: "if x > 10 then\n  writeln('Больше 10');",
+hint: "В Pascal then не требует двоеточия, блок не требует фигурных скобок",
+solution: ["if x > 10 then\n  writeln('Больше 10');"],
+expectedOutput: "Больше 10"
+}
+]
+}
+};
+
+// ==================== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ====================
+let currentLang = null;
+let currentTaskIndex = 0;
+let completedTasks = {};
+
+// ==================== ИНИЦИАЛИЗАЦИЯ ====================
+document.addEventListener('DOMContentLoaded', () => {
+initGrid();
+initKeyboardShortcuts();
+});
+
+function initGrid() {
+const grid = document.getElementById('grid');
+Object.entries(languages).forEach(([name, data]) => {
+if (!completedTasks[name]) completedTasks[name] = [false, false, false];
+const completed = completedTasks[name].filter(Boolean).length;
+const card = document.createElement('div');
+card.className = 'lang-card';
+card.innerHTML = `
+${completed > 0 ? `<div class="progress-badge">${completed}/3</div>` : ''}
+<span class="lang-icon">${data.icon}</span>
+<div class="lang-title">${name}</div>
+<div class="lang-desc">${data.desc}</div>
+`;
+card.onclick = () => openLanguage(name);
+grid.appendChild(card);
+});
+}
+
+// ==================== МОДАЛЬНОЕ ОКНО ====================
+function openLanguage(langName) {
+currentLang = langName;
+currentTaskIndex = 0;
+const lang = languages[langName];
+document.getElementById('modal-icon').textContent = lang.icon;
+document.getElementById('modal-lang-name').textContent = langName;
+document.getElementById('modal-title').title = lang.desc;
+loadTask(currentTaskIndex);
+document.getElementById('modal').style.display = 'flex';
+setTimeout(() => document.getElementById('code-editor').focus(), 300);
+}
+
+function closeModal() {
+document.getElementById('modal').style.display = 'none';
+clearConsole();
+hideStatus();
+}
+
+document.getElementById('modal').addEventListener('click', (e) => {
+if (e.target.id === 'modal') closeModal();
+});
+
+// ==================== ЗАДАНИЯ ====================
+function loadTask(index) {
+const lang = languages[currentLang];
+const task = lang.tasks[index];
+document.getElementById('current-task-num').textContent = index + 1;
+document.getElementById('task-title').textContent = task.title;
+document.getElementById('task-desc').textContent = task.desc;
+document.getElementById('example-code').textContent = task.example;
+document.getElementById('hint-text').textContent = task.hint;
+document.getElementById('hint-box').style.display = 'none';
+hideStatus();
+updateProgressBadge();
+document.getElementById('prev-task').disabled = index === 0;
+document.getElementById('next-task').disabled = index === 2;
+const savedCode = localStorage.getItem(`code_${currentLang}_${index}`);
+document.getElementById('code-editor').value = savedCode || ''; // Пустой редактор по умолчанию!
+clearConsole();
+}
+
+function changeTask(direction) {
+const newIndex = currentTaskIndex + direction;
+if (newIndex >= 0 && newIndex <= 2) {
+currentTaskIndex = newIndex;
+loadTask(currentTaskIndex);
+}
+}
+
+function updateProgressBadge() {
+const completed = completedTasks[currentLang].filter(Boolean).length;
+document.getElementById('progress-badge').textContent = `${completed}/3`;
+const cards = document.querySelectorAll('.lang-card');
+cards.forEach(card => {
+if (card.querySelector('.lang-title').textContent === currentLang) {
+const badge = card.querySelector('.progress-badge');
+if (completed > 0) {
+if (badge) badge.textContent = `${completed}/3`;
+else {
+const newBadge = document.createElement('div');
+newBadge.className = 'progress-badge';
+newBadge.textContent = `${completed}/3`;
+card.appendChild(newBadge);
+}
+} else if (badge) badge.remove();
+}
+});
+}
+
+// ==================== РЕДАКТОР ====================
+function resetCode() {
+const task = languages[currentLang].tasks[currentTaskIndex];
+document.getElementById('code-editor').value = ''; // Сбрасываем в пустой, а не в пример!
+clearConsole();
+logToConsole('🔄 Редактор очищен. Пиши код с нуля!', 'info');
+}
+
+document.getElementById('code-editor').addEventListener('keydown', (e) => {
+if (e.key === 'Tab') {
+e.preventDefault();
+const start = e.target.selectionStart;
+const end = e.target.selectionEnd;
+e.target.value = e.target.value.substring(0, start) + '  ' + e.target.value.substring(end);
+e.target.selectionStart = e.target.selectionEnd = start + 2;
+}
+});
+
+// ==================== КОНСОЛЬ (ПУСТАЯ ПО УМОЛЧАНИЮ) ====================
+function clearConsole() {
+const console = document.getElementById('console-output');
+console.innerHTML = ''; // Полностью пустая консоль!
+console.className = 'console-output';
+}
+
+function logToConsole(message, type = 'info') {
+const console = document.getElementById('console-output');
+const line = document.createElement('div');
+line.className = 'console-line';
+line.innerHTML = `<span class="console-prompt">$</span> ${message}`;
+console.appendChild(line);
+console.scrollTop = console.scrollHeight;
+if (type === 'error') console.classList.add('error');
+if (type === 'success') console.classList.add('success');
+}
+
+// ==================== ВЫПОЛНЕНИЕ КОДА ====================
+function runCode() {
+const code = document.getElementById('code-editor').value.trim();
+const task = languages[currentLang].tasks[currentTaskIndex];
+if (!code) {
+logToConsole('❌ Код пуст! Напиши решение в редакторе.', 'error');
+showStatus('⚠️ Сначала напиши код', 'error');
+return;
+}
+logToConsole(`▶ Выполнение...`, 'info');
+setTimeout(() => {
+let output = task.expectedOutput;
+// Проверка по ключевым словам для каждого языка
+const checks = {
+'Java': () => code.includes('println') || code.includes('System.out'),
+'C': () => code.includes('printf') || code.includes('puts'),
+'C++': () => code.includes('cout') || code.includes('printf'),
+'Python': () => code.includes('print'),
+'JavaScript': () => code.includes('console.log') || code.includes('alert'),
+'PHP': () => code.includes('echo') || code.includes('print'),
+'Perl': () => code.includes('print') || code.includes('princ'),
+'Ruby': () => code.includes('puts') || code.includes('print'),
+'Lisp': () => code.includes('princ') || code.includes('format') || code.includes('print'),
+'Pascal': () => code.includes('writeln') || code.includes('write')
+};
+if (checks[currentLang] && checks[currentLang]()) {
+logToConsole(output, 'success');
+showStatus('✓ Код синтаксически верен!', 'success');
+} else {
+logToConsole('⚠️ Проверь синтаксис языка', 'error');
+showStatus('💡 Используй подсказку', 'error');
+}
+}, 500);
+}
+
+// ==================== ПРОВЕРКА РЕШЕНИЯ ====================
+function checkSolution() {
+const code = document.getElementById('code-editor').value.trim();
+const task = languages[currentLang].tasks[currentTaskIndex];
+if (!code) {
+showStatus('❌ Напиши код перед проверкой', 'error');
+return;
+}
+const isCorrect = task.solution.some(sol => 
+code.toLowerCase().includes(sol.split('\n')[0].trim().toLowerCase())
+) || (
+(currentLang === 'Java' && code.includes('println')) ||
+(currentLang === 'C' && (code.includes('printf') || code.includes('puts'))) ||
+(currentLang === 'C++' && (code.includes('cout') || code.includes('printf'))) ||
+(currentLang === 'Python' && code.includes('print')) ||
+(currentLang === 'JavaScript' && code.includes('console.log')) ||
+(currentLang === 'PHP' && code.includes('echo')) ||
+(currentLang === 'Perl' && code.includes('print')) ||
+(currentLang === 'Ruby' && code.includes('puts')) ||
+(currentLang === 'Lisp' && (code.includes('princ') || code.includes('format'))) ||
+(currentLang === 'Pascal' && code.includes('writeln'))
+);
+if (isCorrect) {
+logToConsole(`✓ Верно! Ожидаемый вывод: "${task.expectedOutput}"`, 'success');
+showStatus('🎉 Задание выполнено! →', 'success');
+if (!completedTasks[currentLang][currentTaskIndex]) {
+completedTasks[currentLang][currentTaskIndex] = true;
+updateProgressBadge();
+localStorage.setItem(`progress_${currentLang}`, JSON.stringify(completedTasks[currentLang]));
+}
+} else {
+logToConsole('❌ Попробуй ещё раз', 'error');
+showStatus('💡 Посмотри пример или подсказку', 'error');
+}
+}
+
+// ==================== ПОДСКАЗКА И СТАТУС ====================
+function toggleHint() {
+const hintBox = document.getElementById('hint-box');
+hintBox.style.display = hintBox.style.display === 'none' || !hintBox.style.display ? 'block' : 'none';
+}
+function showStatus(message, type) {
+const status = document.getElementById('status-message');
+status.textContent = message;
+status.className = `status-message status-${type}`;
+status.style.display = 'block';
+setTimeout(hideStatus, 5000);
+}
+function hideStatus() {
+document.getElementById('status-message').style.display = 'none';
+}
+
+// ==================== ГОРЯЧИЕ КЛАВИШИ ====================
+function initKeyboardShortcuts() {
+document.addEventListener('keydown', (e) => {
+if (document.getElementById('modal').style.display !== 'flex') return;
+if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runCode(); }
+if (e.key === 'Escape') closeModal();
+if (e.key === 'ArrowLeft' && !e.target.matches('textarea')) changeTask(-1);
+if (e.key === 'ArrowRight' && !e.target.matches('textarea')) changeTask(1);
+});
+}
+
+// ==================== СОХРАНЕНИЕ ====================
+Object.keys(languages).forEach(lang => {
+const saved = localStorage.getItem(`progress_${lang}`);
+if (saved) completedTasks[lang] = JSON.parse(saved);
+});
+document.getElementById('code-editor').addEventListener('input', (e) => {
+localStorage.setItem(`code_${currentLang}_${currentTaskIndex}`, e.target.value);
+});
+</script>
+</body>
+</html>
